@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+@theme {
+  --color-aspire-blue: #003366;
+  --color-aspire-gold: #C5A24D;
+  --color-aspire-light: #F5F7FA;
+  --color-aspire-dark: #1A1A2E;
+  --color-aspire-gray: #6B7280;
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+}

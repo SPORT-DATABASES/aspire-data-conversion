@@ -10,11 +10,14 @@ import {
   type ForceDecksRow,
 } from "@/lib/forcedecks-cmj";
 
+const TESTING_TYPES = ["Performance Testing", "Fatigue Monitoring"];
+
 export default function ForceDecksCMJPage() {
   const [headers, setHeaders] = useState<string[]>([]);
   const [rows, setRows] = useState<ForceDecksRow[]>([]);
   const [fileData, setFileData] = useState<ArrayBuffer | null>(null);
   const [hasFile, setHasFile] = useState(false);
+  const [testingType, setTestingType] = useState(TESTING_TYPES[0]);
   const [error, setError] = useState<string>("");
 
   const handleFiles = async (files: File[]) => {
@@ -29,7 +32,7 @@ export default function ForceDecksCMJPage() {
   const handleTransform = () => {
     if (!fileData) return;
     try {
-      const result = processForceDeckExcel(fileData);
+      const result = processForceDeckExcel(fileData, testingType);
       setHeaders(result.headers);
       setRows(result.rows);
       setError("");
@@ -44,7 +47,8 @@ export default function ForceDecksCMJPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `ForceDecks_Smartabase_${new Date().toISOString().slice(0, 10)}.csv`;
+    const today = new Date().toISOString().slice(0, 10).replace(/-/g, "_");
+    a.download = `CMJ_${today}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -58,8 +62,8 @@ export default function ForceDecksCMJPage() {
       </h1>
       <p className="text-sm text-aspire-gray mb-6">
         Upload a ForceDeck Excel export (.xlsx). Reads the &ldquo;ForceDecks
-        Test Results&rdquo; sheet, maps ~30 columns to Smartabase format, and
-        converts units (ms&rarr;s, cm&rarr;m).
+        Test Results&rdquo; sheet, maps columns to Smartabase format, and
+        converts units (ms&rarr;s, cm&rarr;m, kg&rarr;N).
       </p>
 
       <FileUploader
@@ -67,6 +71,23 @@ export default function ForceDecksCMJPage() {
         onFiles={handleFiles}
         label="Upload ForceDeck Excel file (.xlsx)"
       />
+
+      <div className="mt-4 flex items-center gap-4">
+        <label className="text-sm font-medium text-aspire-gray">
+          Testing Type
+        </label>
+        <select
+          value={testingType}
+          onChange={(e) => setTestingType(e.target.value)}
+          className="px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-aspire-blue/40"
+        >
+          {TESTING_TYPES.map((t) => (
+            <option key={t} value={t}>
+              {t}
+            </option>
+          ))}
+        </select>
+      </div>
 
       <button
         onClick={handleTransform}
